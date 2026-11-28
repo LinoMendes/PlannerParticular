@@ -1,0 +1,80 @@
+package com.lino.kanban.service
+
+import com.lino.kanban.dto.TaskRequest
+import com.lino.kanban.model.Task
+import com.lino.kanban.model.TaskStatus
+import com.lino.kanban.repository.CategoryRepository
+import com.lino.kanban.repository.TaskRepository
+import org.springframework.http.HttpStatus
+import org.springframework.stereotype.Service
+import org.springframework.web.server.ResponseStatusException
+import java.time.LocalDateTime
+
+@Service
+class TaskService(
+    private val taskRepository: TaskRepository,
+    private val categoryRepository: CategoryRepository
+) {
+    fun findAll(categoryId: Long?): List<Task> {
+        return if (categoryId != null) {
+            taskRepository.findByCategoryId(categoryId)
+        } else {
+            taskRepository.findAll()
+        }
+    }
+
+    fun create(request: TaskRequest): Task {
+        val category = categoryRepository.findById(request.categoryId)
+            .orElseThrow { ResponseStatusException(HttpStatus.NOT_FOUND, "Categoria não encontrada.") }
+
+        val task = Task(
+            title = request.title.trim(),
+            description = request.description?.trim(),
+            category = category,
+            status = request.status,
+            dailyHabit = request.dailyHabit,
+            completedAt = if (request.status == TaskStatus.DONE) LocalDateTime.now() else null
+        )
+        return taskRepository.save(task)
+    }
+
+    fun update(id: Long, request: TaskRequest): Task {
+        val task = taskRepository.findById(id)
+            .orElseThrow { ResponseStatusException(HttpStatus.NOT_FOUND, "Tarefa não encontrada.") }
+
+        val category = categoryRepository.findById(request.categoryId)
+            .orElseThrow { ResponseStatusException(HttpStatus.NOT_FOUND, "Categoria não encontrada.") }
+
+        task.title = request.title.trim()
+        task.description = request.description?.trim()
+        task.category = category
+        task.dailyHabit = request.dailyHabit
+        updateStatusTimestamp(task, request.status)
+
+        return taskRepository.save(task)
+    }
+
+    fun moveStatus(id: Long, newStatus: TaskStatus): Task {
+        val task = taskRepository.findById(id)
+            .orElseThrow { ResponseStatusException(HttpStatus.NOT_FOUND, "Tarefa não encontrada.") }
+
+        updateStatusTimestamp(task, newStatus)
+        return taskRepository.save(task)
+    }
+
+    fun delete(id: Long) {
+        if (!taskRepository.existsById(id)) {
+            throw ResponseStatusException(HttpStatus.NOT_FOUND, "Tarefa não encontrada.")
+        }
+        taskRepository.deleteById(id)
+    }
+
+    private fun updateStatusTimestamp(task: Task, newStatus: TaskStatus) {
+        task.status = newStatus
+        task.completedAt = if (newStatus == TaskStatus.DONE) {
+            task.completedAt ?: LocalDateTime.now()
+        } else {
+            null
+        }
+    }
+}

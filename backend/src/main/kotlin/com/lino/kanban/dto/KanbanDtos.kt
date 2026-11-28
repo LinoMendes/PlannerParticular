@@ -1,0 +1,35 @@
+package com.lino.kanban.dto
+
+import com.lino.kanban.model.TaskStatus
+import jakarta.validation.constraints.NotBlank
+import jakarta.validation.constraints.NotNull
+import jakarta.validation.constraints.Size
+
+data class CategoryRequest(
+    @field:NotBlank(message = "O nome da categoria é obrigatório")
+    @field:Size(max = 60, message = "Máximo de 60 caracteres")
+    val name: String,
+
+    @field:NotBlank(message = "A cor é obrigatória")
+    val color: String = "#3B82F6"
+)
+
+data class TaskRequest(
+    @field:NotBlank(message = "O título da tarefa é obrigatório")
+    @field:Size(max = 150, message = "Máximo de 150 caracteres")
+    val title: String,
+
+    val description: String? = null,
+
+    @field:NotNull(message = "A categoria é obrigatória")
+    val categoryId: Long,
+
+    val status: TaskStatus = TaskStatus.TODO,
+
+    val dailyHabit: Boolean = false
+)
+
+data class MoveTaskRequest(
+    @field:NotNull(message = "O novo status é obrigatório")
+    val status: TaskStatus
+)
