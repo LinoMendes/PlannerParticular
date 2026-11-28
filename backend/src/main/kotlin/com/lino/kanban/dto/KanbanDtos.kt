@@ -33,3 +33,9 @@ data class MoveTaskRequest(
     @field:NotNull(message = "O novo status é obrigatório")
     val status: TaskStatus
 )
+
+data class ErrorResponse(
+    val status: Int,
+    val message: String,
+    val errors: Map<String, String>? = null
+)
