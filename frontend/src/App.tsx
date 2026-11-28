@@ -11,32 +11,45 @@ import {
   AlertCircle,
   X,
   GripVertical,
+  LayoutDashboard,
+  CheckSquare,
+  BarChart2,
+  Activity,
+  Settings,
+  Calendar,
+  Filter
 } from 'lucide-react';
 import { kanbanApi } from './services/api';
 import type { Category, Task, TaskRequest, TaskStatus } from './types/kanban';
 
-const COLUMNS: { status: TaskStatus; title: string; icon: React.ReactNode; borderColor: string }[] = [
+const COLUMNS: { status: TaskStatus; title: string; icon: React.ReactNode; badgeBg: string; textAccent: string; borderColor: string }[] = [
   {
     status: 'TODO',
     title: 'A Fazer',
     icon: <Circle className="w-4 h-4 text-slate-400" />,
-    borderColor: 'border-slate-700',
+    badgeBg: 'bg-slate-800 text-slate-400',
+    textAccent: 'text-slate-200',
+    borderColor: 'border-slate-800/80',
   },
   {
     status: 'IN_PROGRESS',
     title: 'Em Andamento',
-    icon: <Clock className="w-4 h-4 text-amber-400" />,
-    borderColor: 'border-amber-500/40',
+    icon: <Clock className="w-4 h-4 text-blue-400" />,
+    badgeBg: 'bg-blue-950/55 text-blue-400 border border-blue-900/30',
+    textAccent: 'text-blue-400',
+    borderColor: 'border-blue-950/40',
   },
   {
     status: 'DONE',
     title: 'Concluído',
     icon: <CheckCircle2 className="w-4 h-4 text-emerald-400" />,
-    borderColor: 'border-emerald-500/40',
+    badgeBg: 'bg-emerald-950/55 text-emerald-400 border border-emerald-900/30',
+    textAccent: 'text-emerald-400',
+    borderColor: 'border-emerald-950/40',
   },
 ];
 
-const PRESET_COLORS = ['#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899'];
+const PRESET_COLORS = ['#EF4444', '#3B82F6', '#10B981', '#F59E0B', '#8B5CF6', '#EC4899'];
 
 export function App() {
   const [categories, setCategories] = useState<Category[]>([]);
@@ -62,7 +75,7 @@ export function App() {
   // Estado do Modal de Nova Categoria
   const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false);
   const [newCategoryName, setNewCategoryName] = useState('');
-  const [newCategoryColor, setNewCategoryColor] = useState(PRESET_COLORS[0]);
+  const [newCategoryColor, setNewCategoryColor] = useState(PRESET_COLORS[1]); // Padrão azul
 
   const loadData = async () => {
     try {
@@ -192,204 +205,282 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 p-6 font-sans">
-      <div className="max-w-7xl mx-auto space-y-6">
-        {/* Cabeçalho */}
-        <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-5">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight text-white">
-              Kanban de Rotina Diária
-            </h1>
-            <p className="text-sm text-slate-400">
-              Gerencie suas metas, estudos e hábitos com persistência em PostgreSQL
-            </p>
+    <div className="flex min-h-screen bg-slate-950 text-slate-100 font-sans selection:bg-blue-600/30">
+      
+      {/* Sidebar - Menu Lateral Carbon */}
+      <aside className="hidden md:flex flex-col w-64 bg-slate-900 border-r border-slate-800/80 p-5 shrink-0 justify-between">
+        <div className="space-y-6">
+          <div className="flex items-center gap-2.5 px-2">
+            <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center font-bold text-white shadow-lg shadow-blue-500/20">
+              K
+            </div>
+            <div>
+              <h1 className="font-bold tracking-tight text-white text-sm leading-none">Kanban</h1>
+              <span className="text-[10px] text-slate-500 font-medium">Controle de Hábitos</span>
+            </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <nav className="space-y-1.5">
+            <button className="flex items-center gap-3 w-full px-3 py-2.5 rounded-lg bg-slate-800/60 text-blue-400 font-medium text-xs transition cursor-pointer">
+              <LayoutDashboard className="w-4 h-4" />
+              Quadro Geral
+            </button>
+            <button className="flex items-center gap-3 w-full px-3 py-2.5 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-800/30 text-xs transition cursor-pointer opacity-50">
+              <CheckSquare className="w-4 h-4" />
+              Atividades
+            </button>
+            <button className="flex items-center gap-3 w-full px-3 py-2.5 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-800/30 text-xs transition cursor-pointer opacity-50">
+              <BarChart2 className="w-4 h-4" />
+              Métricas & Streaks
+            </button>
+            <button className="flex items-center gap-3 w-full px-3 py-2.5 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-800/30 text-xs transition cursor-pointer opacity-50">
+              <Activity className="w-4 h-4" />
+              Metas de Saúde
+            </button>
+          </nav>
+        </div>
+
+        <div className="border-t border-slate-800/60 pt-4 space-y-4">
+          <button className="flex items-center gap-3 w-full px-3 py-2 text-slate-400 hover:text-slate-200 text-xs transition cursor-pointer opacity-50">
+            <Settings className="w-4 h-4" />
+            Configurações
+          </button>
+          <div className="flex items-center gap-3 px-3 py-1">
+            <div className="w-7 h-7 rounded-full bg-slate-800 flex items-center justify-center text-xs font-bold text-slate-300">
+              LM
+            </div>
+            <div className="text-[11px] leading-tight">
+              <p className="font-semibold text-slate-300">Lino Mendes</p>
+              <p className="text-slate-500">Desenvolvedor</p>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      {/* Main Workspace */}
+      <main className="flex-1 flex flex-col min-w-0 bg-slate-950">
+        
+        {/* Top App Bar */}
+        <header className="border-b border-slate-900 bg-slate-900/40 backdrop-blur-md px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 sticky top-0 z-30">
+          <div className="space-y-1">
+            <h2 className="text-xl font-bold tracking-tight text-white flex items-center gap-2">
+              Quadro de Rotina Diária
+            </h2>
+            <div className="flex items-center gap-1.5 text-xs text-slate-400">
+              <Calendar className="w-3.5 h-3.5 text-blue-400" />
+              <span>Sábado, 28 de Novembro de 2026</span>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2.5">
             <button
               onClick={() => setIsCategoryModalOpen(true)}
-              className="flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium transition cursor-pointer"
+              className="flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 text-xs font-medium transition cursor-pointer"
             >
-              <Tag className="w-4 h-4" />
+              <Tag className="w-3.5 h-3.5 text-slate-400" />
               Categorias
             </button>
             <button
               onClick={() => openCreateTaskModal('TODO')}
-              className="flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium transition cursor-pointer shadow-lg shadow-blue-600/20"
+              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium transition cursor-pointer shadow-lg shadow-blue-500/10 border border-blue-500/20"
             >
               <Plus className="w-4 h-4" />
-              Nova Tarefa
+              Criar Tarefa
             </button>
           </div>
         </header>
 
-        {/* Barra de Alerta de Erros (vinda do GlobalExceptionHandler) */}
-        {errorMessage && (
-          <div className="flex items-center justify-between bg-red-950/70 border border-red-500/50 text-red-200 px-4 py-3 rounded-lg text-sm">
-            <div className="flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
-              <span>{errorMessage}</span>
+        <div className="flex-1 p-6 space-y-5 overflow-y-auto max-w-7xl w-full mx-auto">
+          
+          {/* Alerta de Erros */}
+          {errorMessage && (
+            <div className="flex items-center justify-between bg-red-950/40 border border-red-500/30 text-red-200 px-4 py-3 rounded-xl text-xs animate-in fade-in zoom-in-95 duration-200">
+              <div className="flex items-center gap-2.5">
+                <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
+                <span>{errorMessage}</span>
+              </div>
+              <button onClick={() => setErrorMessage(null)} className="text-red-400 hover:text-red-300 p-0.5 rounded cursor-pointer">
+                <X className="w-4 h-4" />
+              </button>
             </div>
-            <button onClick={() => setErrorMessage(null)} className="text-red-300 hover:text-white">
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-        )}
+          )}
 
-        {/* Filtros por Categoria */}
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            onClick={() => setSelectedCategoryFilter(undefined)}
-            className={`px-3 py-1.5 rounded-full text-xs font-medium transition cursor-pointer ${
-              selectedCategoryFilter === undefined
-                ? 'bg-white text-slate-900'
-                : 'bg-slate-900 text-slate-400 hover:bg-slate-800'
-            }`}
-          >
-            Todas ({tasks.length})
-          </button>
+          {/* Filtros de Categorias */}
+          <div className="flex flex-wrap items-center gap-1.5">
+            <div className="flex items-center gap-1 text-[11px] font-semibold text-slate-500 mr-1.5 uppercase tracking-wider">
+              <Filter className="w-3 h-3" />
+              Filtrar
+            </div>
 
-          {categories.map((cat) => (
             <button
-              key={cat.id}
-              onClick={() =>
-                setSelectedCategoryFilter(selectedCategoryFilter === cat.id ? undefined : cat.id)
-              }
-              className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium transition cursor-pointer border ${
-                selectedCategoryFilter === cat.id
-                  ? 'bg-slate-800 text-white border-slate-500'
-                  : 'bg-slate-900/70 text-slate-300 border-slate-800 hover:border-slate-700'
+              onClick={() => setSelectedCategoryFilter(undefined)}
+              className={`px-3 py-1.5 rounded-full text-xs font-medium transition cursor-pointer ${
+                selectedCategoryFilter === undefined
+                  ? 'bg-slate-100 text-slate-950'
+                  : 'bg-slate-900/60 border border-slate-800 text-slate-400 hover:text-slate-300 hover:bg-slate-800'
               }`}
             >
-              <span
-                className="w-2.5 h-2.5 rounded-full"
-                style={{ backgroundColor: cat.color }}
-              />
-              {cat.name}
+              Todos ({tasks.length})
             </button>
-          ))}
-        </div>
 
-        {/* Colunas do Quadro Kanban */}
-        {loading ? (
-          <div className="text-center py-20 text-slate-500">Carregando quadro...</div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {COLUMNS.map((col) => {
-              const columnTasks = tasks.filter((t) => t.status === col.status);
-
-              return (
-                <section
-                  key={col.status}
-                  onDragOver={(e) => e.preventDefault()}
-                  onDrop={() => handleDropOnColumn(col.status)}
-                  className={`bg-slate-900/60 border ${col.borderColor} rounded-xl p-4 flex flex-col min-h-[520px]`}
-                >
-                  {/* Título da Coluna */}
-                  <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-800/80">
-                    <div className="flex items-center gap-2">
-                      {col.icon}
-                      <h2 className="font-semibold text-sm uppercase tracking-wider text-slate-200">
-                        {col.title}
-                      </h2>
-                      <span className="ml-1 px-2 py-0.5 text-xs rounded-full bg-slate-800 text-slate-400">
-                        {columnTasks.length}
-                      </span>
-                    </div>
-                    <button
-                      onClick={() => openCreateTaskModal(col.status)}
-                      title="Adicionar nesta coluna"
-                      className="p-1 text-slate-400 hover:text-white hover:bg-slate-800 rounded transition cursor-pointer"
-                    >
-                      <Plus className="w-4 h-4" />
-                    </button>
-                  </div>
-
-                  {/* Lista de Cartões */}
-                  <div className="space-y-3 flex-1">
-                    {columnTasks.map((task) => (
-                      <article
-                        key={task.id}
-                        draggable
-                        onDragStart={() => setDraggedTaskId(task.id)}
-                        className="group bg-slate-900 border border-slate-800 hover:border-slate-700 rounded-lg p-3.5 shadow-sm transition cursor-grab active:cursor-grabbing"
-                      >
-                        <div className="flex items-start justify-between gap-2">
-                          <span
-                            className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-medium"
-                            style={{
-                              backgroundColor: `${task.category.color}20`,
-                              color: task.category.color,
-                            }}
-                          >
-                            {task.category.name}
-                          </span>
-
-                          <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition">
-                            <button
-                              onClick={() => openEditTaskModal(task)}
-                              className="p-1 text-slate-400 hover:text-blue-400 rounded cursor-pointer"
-                              title="Editar tarefa"
-                            >
-                              <Edit3 className="w-3.5 h-3.5" />
-                            </button>
-                            <button
-                              onClick={() => handleDeleteTask(task.id)}
-                              className="p-1 text-slate-400 hover:text-red-400 rounded cursor-pointer"
-                              title="Excluir tarefa"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
-                          </div>
-                        </div>
-
-                        <div className="mt-2 flex items-start gap-1.5">
-                          <GripVertical className="w-4 h-4 text-slate-600 mt-0.5 shrink-0" />
-                          <div>
-                            <h3 className="font-medium text-slate-100 text-sm leading-snug">
-                              {task.title}
-                            </h3>
-                            {task.description && (
-                              <p className="mt-1 text-xs text-slate-400 line-clamp-2">
-                                {task.description}
-                              </p>
-                            )}
-                          </div>
-                        </div>
-
-                        {task.dailyHabit && (
-                          <div className="mt-3 pt-2 border-t border-slate-800/80 flex items-center gap-1.5 text-[11px] text-indigo-400">
-                            <Repeat className="w-3 h-3" />
-                            <span>Hábito diário</span>
-                          </div>
-                        )}
-                      </article>
-                    ))}
-
-                    {columnTasks.length === 0 && (
-                      <div className="h-32 border-2 border-dashed border-slate-800/70 rounded-lg flex items-center justify-center text-xs text-slate-600">
-                        Arraste um cartão para cá
-                      </div>
-                    )}
-                  </div>
-                </section>
-              );
-            })}
+            {categories.map((cat) => (
+              <button
+                key={cat.id}
+                onClick={() =>
+                  setSelectedCategoryFilter(selectedCategoryFilter === cat.id ? undefined : cat.id)
+                }
+                className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium transition cursor-pointer border ${
+                  selectedCategoryFilter === cat.id
+                    ? 'bg-slate-800 text-white border-slate-600'
+                    : 'bg-slate-900/40 text-slate-300 border-slate-800/80 hover:border-slate-700/80 hover:bg-slate-900/65'
+                }`}
+              >
+                <span
+                  className="w-2.5 h-2.5 rounded-full"
+                  style={{ backgroundColor: cat.color }}
+                />
+                {cat.name}
+              </button>
+            ))}
           </div>
-        )}
-      </div>
+
+          {/* Kanban Board Columns */}
+          {loading ? (
+            <div className="flex flex-col items-center justify-center py-32 space-y-2">
+              <div className="w-6 h-6 border-2 border-slate-500 border-t-blue-500 rounded-full animate-spin"></div>
+              <p className="text-xs text-slate-500 font-medium">Carregando quadro...</p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
+              {COLUMNS.map((col) => {
+                const columnTasks = tasks.filter((t) => t.status === col.status);
+
+                return (
+                  <section
+                    key={col.status}
+                    onDragOver={(e) => e.preventDefault()}
+                    onDrop={() => handleDropOnColumn(col.status)}
+                    className="bg-slate-900/40 border border-slate-900 rounded-xl p-4 flex flex-col min-h-[560px] relative transition-colors duration-200"
+                  >
+                    {/* Column Header */}
+                    <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-800/40">
+                      <div className="flex items-center gap-2">
+                        {col.icon}
+                        <h3 className="font-semibold text-xs uppercase tracking-widest text-slate-300">
+                          {col.title}
+                        </h3>
+                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${col.badgeBg}`}>
+                          {columnTasks.length}
+                        </span>
+                      </div>
+                      <button
+                        onClick={() => openCreateTaskModal(col.status)}
+                        className="p-1 text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 rounded transition cursor-pointer"
+                        title={`Adicionar em ${col.title}`}
+                      >
+                        <Plus className="w-4 h-4" />
+                      </button>
+                    </div>
+
+                    {/* Task Stack */}
+                    <div className="space-y-3 flex-1">
+                      {columnTasks.map((task) => (
+                        <article
+                          key={task.id}
+                          draggable
+                          onDragStart={() => setDraggedTaskId(task.id)}
+                          className="group bg-slate-900 border border-slate-800/60 hover:border-slate-700/60 hover:shadow-lg rounded-xl p-4 shadow-sm transition-all cursor-grab active:cursor-grabbing hover:bg-slate-900/90 relative"
+                        >
+                          <div className="flex items-center justify-between gap-2 mb-2.5">
+                            {/* Categoria Badge Neon */}
+                            <span
+                              className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider"
+                              style={{
+                                backgroundColor: `${task.category.color}14`,
+                                color: task.category.color,
+                                border: `1px solid ${task.category.color}25`
+                              }}
+                            >
+                              {task.category.name}
+                            </span>
+
+                            {/* Card Ações */}
+                            <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition duration-150">
+                              <button
+                                onClick={() => openEditTaskModal(task)}
+                                className="p-1 text-slate-400 hover:text-blue-400 rounded cursor-pointer"
+                                title="Editar tarefa"
+                              >
+                                <Edit3 className="w-3.5 h-3.5" />
+                              </button>
+                              <button
+                                onClick={() => handleDeleteTask(task.id)}
+                                className="p-1 text-slate-400 hover:text-red-400 rounded cursor-pointer"
+                                title="Excluir tarefa"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          </div>
+
+                          <div className="flex gap-2">
+                            <div className="text-slate-600 mt-0.5 shrink-0 select-none">
+                              <GripVertical className="w-3.5 h-3.5 text-slate-500/40 group-hover:text-slate-400/60 transition" />
+                            </div>
+                            <div className="space-y-1 w-full">
+                              <h4 className="font-semibold text-slate-100 text-sm leading-snug tracking-tight">
+                                {task.title}
+                              </h4>
+                              {task.description && (
+                                <p className="text-xs text-slate-400 font-normal leading-relaxed line-clamp-2">
+                                  {task.description}
+                                </p>
+                              )}
+                            </div>
+                          </div>
+
+                          {/* Habit / Audit Meta */}
+                          {task.dailyHabit && (
+                            <div className="mt-3.5 pt-2.5 border-t border-slate-800/40 flex items-center justify-between text-[10px] text-indigo-400 font-semibold tracking-wide uppercase">
+                              <div className="flex items-center gap-1.5">
+                                <Repeat className="w-3 h-3 text-indigo-400/80" />
+                                <span>Hábito Diário</span>
+                              </div>
+                              {task.completedAt && (
+                                <span className="text-[9px] text-emerald-400/70 border border-emerald-500/20 px-1.5 py-0.2 rounded bg-emerald-950/20">
+                                  Feito hoje
+                                </span>
+                              )}
+                            </div>
+                          )}
+                        </article>
+                      ))}
+
+                      {columnTasks.length === 0 && (
+                        <div className="h-32 border-2 border-dashed border-slate-800/20 rounded-xl flex items-center justify-center text-[11px] text-slate-600 font-medium">
+                          Solte um cartão aqui
+                        </div>
+                      )}
+                    </div>
+                  </section>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </main>
 
       {/* Modal: Criar / Editar Tarefa */}
       {isTaskModalOpen && (
-        <div className="fixed inset-0 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4 z-50">
-          <div className="bg-slate-900 border border-slate-800 rounded-xl w-full max-w-md p-6 space-y-4">
-            <div className="flex items-center justify-between">
-              <h3 className="text-lg font-semibold">
+        <div className="fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 z-50 animate-in fade-in duration-200">
+          <div className="bg-slate-900 border border-slate-800/60 rounded-xl w-full max-w-md p-6 space-y-4 shadow-2xl">
+            <div className="flex items-center justify-between pb-1">
+              <h3 className="text-base font-bold text-white flex items-center gap-2">
                 {editingTask ? 'Editar Tarefa' : 'Nova Tarefa'}
               </h3>
               <button
                 onClick={() => setIsTaskModalOpen(false)}
-                className="text-slate-400 hover:text-white cursor-pointer"
+                className="text-slate-400 hover:text-white cursor-pointer p-0.5 rounded"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -397,37 +488,37 @@ export function App() {
 
             <form onSubmit={handleSaveTask} className="space-y-4">
               <div>
-                <label className="block text-xs font-medium text-slate-400 mb-1">Título *</label>
+                <label className="block text-[10px] uppercase font-bold tracking-widest text-slate-400 mb-1.5">Título *</label>
                 <input
                   type="text"
                   required
                   value={taskForm.title}
                   onChange={(e) => setTaskForm({ ...taskForm, title: e.target.value })}
                   placeholder="Ex: Estudar 30 min de listening em inglês"
-                  className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-sm focus:outline-none focus:border-blue-500"
+                  className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800/60 text-sm focus:outline-none focus:border-blue-500/80 transition text-slate-100 placeholder:text-slate-600 font-medium"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-400 mb-1">Descrição</label>
+                <label className="block text-[10px] uppercase font-bold tracking-widest text-slate-400 mb-1.5">Descrição</label>
                 <textarea
                   rows={3}
                   value={taskForm.description ?? ''}
                   onChange={(e) => setTaskForm({ ...taskForm, description: e.target.value })}
                   placeholder="Detalhes, links ou metas específicas..."
-                  className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-sm focus:outline-none focus:border-blue-500"
+                  className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800/60 text-sm focus:outline-none focus:border-blue-500/80 transition text-slate-100 placeholder:text-slate-600 leading-relaxed font-normal"
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-3.5">
                 <div>
-                  <label className="block text-xs font-medium text-slate-400 mb-1">Categoria *</label>
+                  <label className="block text-[10px] uppercase font-bold tracking-widest text-slate-400 mb-1.5">Categoria *</label>
                   <select
                     value={taskForm.categoryId}
                     onChange={(e) =>
                       setTaskForm({ ...taskForm, categoryId: Number(e.target.value) })
                     }
-                    className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-sm focus:outline-none focus:border-blue-500"
+                    className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800/60 text-sm focus:outline-none focus:border-blue-500/80 transition text-slate-300 font-semibold cursor-pointer"
                   >
                     {categories.map((cat) => (
                       <option key={cat.id} value={cat.id}>
@@ -438,13 +529,13 @@ export function App() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-400 mb-1">Coluna</label>
+                  <label className="block text-[10px] uppercase font-bold tracking-widest text-slate-400 mb-1.5">Coluna</label>
                   <select
                     value={taskForm.status}
                     onChange={(e) =>
                       setTaskForm({ ...taskForm, status: e.target.value as TaskStatus })
                     }
-                    className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-sm focus:outline-none focus:border-blue-500"
+                    className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800/60 text-sm focus:outline-none focus:border-blue-500/80 transition text-slate-300 font-semibold cursor-pointer"
                   >
                     <option value="TODO">A Fazer</option>
                     <option value="IN_PROGRESS">Em Andamento</option>
@@ -453,27 +544,27 @@ export function App() {
                 </div>
               </div>
 
-              <label className="flex items-center gap-2 text-sm text-slate-300 cursor-pointer pt-1">
+              <label className="flex items-center gap-2.5 text-xs text-slate-300 cursor-pointer pt-1 hover:text-white select-none">
                 <input
                   type="checkbox"
                   checked={taskForm.dailyHabit}
                   onChange={(e) => setTaskForm({ ...taskForm, dailyHabit: e.target.checked })}
-                  className="rounded border-slate-700 bg-slate-950 text-blue-600"
+                  className="rounded border-slate-800 bg-slate-950 text-blue-600 focus:ring-0 w-4 h-4"
                 />
-                <span>Marcar como hábito diário recorrente</span>
+                <span className="font-medium text-slate-300">Marcar como hábito diário recorrente</span>
               </label>
 
-              <div className="flex justify-end gap-2 pt-3 border-t border-slate-800">
+              <div className="flex justify-end gap-2.5 pt-4 border-t border-slate-800/60">
                 <button
                   type="button"
                   onClick={() => setIsTaskModalOpen(false)}
-                  className="px-4 py-2 rounded-lg text-sm text-slate-400 hover:text-white cursor-pointer"
+                  className="px-4 py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white cursor-pointer"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium cursor-pointer"
+                  className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition cursor-pointer shadow-lg shadow-blue-500/10 border border-blue-500/20"
                 >
                   Salvar Tarefa
                 </button>
@@ -485,22 +576,22 @@ export function App() {
 
       {/* Modal: Gerenciar Categorias */}
       {isCategoryModalOpen && (
-        <div className="fixed inset-0 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4 z-50">
-          <div className="bg-slate-900 border border-slate-800 rounded-xl w-full max-w-md p-6 space-y-5">
-            <div className="flex items-center justify-between">
-              <h3 className="text-lg font-semibold">Gerenciar Categorias</h3>
+        <div className="fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 z-50 animate-in fade-in duration-200">
+          <div className="bg-slate-900 border border-slate-800/60 rounded-xl w-full max-w-md p-6 space-y-4.5 shadow-2xl">
+            <div className="flex items-center justify-between pb-1">
+              <h3 className="text-base font-bold text-white">Gerenciar Categorias</h3>
               <button
                 onClick={() => setIsCategoryModalOpen(false)}
-                className="text-slate-400 hover:text-white cursor-pointer"
+                className="text-slate-400 hover:text-white cursor-pointer p-0.5 rounded"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <form onSubmit={handleCreateCategory} className="space-y-3">
+            <form onSubmit={handleCreateCategory} className="space-y-4">
               <div>
-                <label className="block text-xs font-medium text-slate-400 mb-1">
-                  Nova Categoria
+                <label className="block text-[10px] uppercase font-bold tracking-widest text-slate-400 mb-1.5">
+                  Nome da Categoria
                 </label>
                 <input
                   type="text"
@@ -508,20 +599,20 @@ export function App() {
                   value={newCategoryName}
                   onChange={(e) => setNewCategoryName(e.target.value)}
                   placeholder="Ex: Inglês, Saúde, Treino..."
-                  className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-sm focus:outline-none focus:border-blue-500"
+                  className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800/60 text-sm focus:outline-none focus:border-blue-500/80 transition text-slate-100 placeholder:text-slate-600 font-medium"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-400 mb-1.5">Cor</label>
-                <div className="flex items-center gap-2">
+                <label className="block text-[10px] uppercase font-bold tracking-widest text-slate-400 mb-2">Selecione uma Cor</label>
+                <div className="flex items-center gap-3">
                   {PRESET_COLORS.map((color) => (
                     <button
                       key={color}
                       type="button"
                       onClick={() => setNewCategoryColor(color)}
                       className={`w-7 h-7 rounded-full cursor-pointer transition ${
-                        newCategoryColor === color ? 'ring-2 ring-white scale-110' : 'opacity-70'
+                        newCategoryColor === color ? 'ring-2 ring-white scale-110 shadow-lg' : 'opacity-60 hover:opacity-100'
                       }`}
                       style={{ backgroundColor: color }}
                     />
@@ -531,35 +622,37 @@ export function App() {
 
               <button
                 type="submit"
-                className="w-full py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium cursor-pointer"
+                className="w-full py-2.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition cursor-pointer shadow-lg shadow-blue-500/10 border border-blue-500/20"
               >
                 Adicionar Categoria
               </button>
             </form>
 
-            <div className="border-t border-slate-800 pt-4 space-y-2 max-h-48 overflow-y-auto">
-              <p className="text-xs font-medium text-slate-400">Categorias Cadastradas</p>
-              {categories.map((cat) => (
-                <div
-                  key={cat.id}
-                  className="flex items-center justify-between bg-slate-950 px-3 py-2 rounded-lg border border-slate-800/80"
-                >
-                  <div className="flex items-center gap-2">
-                    <span
-                      className="w-3 h-3 rounded-full"
-                      style={{ backgroundColor: cat.color }}
-                    />
-                    <span className="text-sm">{cat.name}</span>
-                  </div>
-                  <button
-                    onClick={() => handleDeleteCategory(cat.id)}
-                    className="text-slate-500 hover:text-red-400 p-1 cursor-pointer"
-                    title="Excluir categoria"
+            <div className="border-t border-slate-800/60 pt-4 space-y-2.5">
+              <p className="text-[10px] uppercase font-bold tracking-widest text-slate-400">Categorias Cadastradas</p>
+              <div className="max-h-48 overflow-y-auto space-y-1.5 pr-1">
+                {categories.map((cat) => (
+                  <div
+                    key={cat.id}
+                    className="flex items-center justify-between bg-slate-950 px-3.5 py-2.5 rounded-lg border border-slate-800/40"
                   >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                </div>
-              ))}
+                    <div className="flex items-center gap-2.5">
+                      <span
+                        className="w-3 h-3 rounded-full shrink-0"
+                        style={{ backgroundColor: cat.color }}
+                      />
+                      <span className="text-sm font-semibold text-slate-200">{cat.name}</span>
+                    </div>
+                    <button
+                      onClick={() => handleDeleteCategory(cat.id)}
+                      className="text-slate-500 hover:text-red-400 p-1 cursor-pointer transition"
+                      title="Excluir categoria"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </div>
