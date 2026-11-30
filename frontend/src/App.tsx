@@ -20,6 +20,7 @@ import {
   Filter,
   Check,
   RotateCcw,
+  Lightbulb,
 } from 'lucide-react';
 import { kanbanApi } from './services/api';
 import type { Category, Task, TaskRequest, TaskStatus } from './types/kanban';
@@ -32,6 +33,14 @@ const COLUMNS: {
   textAccent: string;
   borderColor: string;
 }[] = [
+  {
+    status: 'BACKLOG',
+    title: 'Backlog',
+    icon: <Lightbulb className="w-4 h-4 text-purple-400" />,
+    badgeBg: 'bg-purple-950/55 text-purple-400 border border-purple-900/30',
+    textAccent: 'text-purple-400',
+    borderColor: 'border-purple-950/40',
+  },
   {
     status: 'TODO',
     title: 'A Fazer',
@@ -392,7 +401,7 @@ export function App() {
           </div>
         </header>
 
-        <div className="flex-1 p-6 space-y-5 overflow-y-auto max-w-7xl w-full mx-auto">
+        <div className="flex-1 p-6 space-y-5 overflow-y-auto max-w-[1600px] w-full mx-auto">
           {/* Alerta de Erros */}
           {errorMessage && (
             <div className="flex items-center justify-between bg-red-950/40 border border-red-500/30 text-red-200 px-4 py-3 rounded-xl text-xs">
@@ -464,14 +473,14 @@ export function App() {
             ))}
           </div>
 
-          {/* Kanban Board Columns */}
+          {/* Kanban Board Columns (4 colunas: Backlog, A Fazer, Em Andamento, Concluído) */}
           {loading ? (
             <div className="flex flex-col items-center justify-center py-32 space-y-2">
               <div className="w-6 h-6 border-2 border-slate-500 border-t-blue-500 rounded-full animate-spin"></div>
               <p className="text-xs text-slate-500 font-medium">Carregando quadro...</p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5 items-start">
               {COLUMNS.map((col) => {
                 const columnTasks = tasks.filter((t) => t.status === col.status);
 
@@ -480,7 +489,7 @@ export function App() {
                     key={col.status}
                     onDragOver={(e) => e.preventDefault()}
                     onDrop={() => handleDropOnColumn(col.status)}
-                    className="bg-slate-900/40 border border-slate-900 rounded-xl p-4 flex flex-col min-h-[560px] relative transition-colors duration-200"
+                    className={`bg-slate-900/40 border ${col.borderColor} rounded-xl p-4 flex flex-col min-h-[560px] relative transition-colors duration-200`}
                   >
                     {/* Column Header */}
                     <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-800/40">
@@ -687,7 +696,7 @@ export function App() {
           <div className="bg-slate-900 border border-slate-800/60 rounded-xl w-full max-w-md p-6 space-y-4 shadow-2xl">
             <div className="flex items-center justify-between pb-1">
               <h3 className="text-base font-bold text-white flex items-center gap-2">
-                {editingTask ? 'Editar Tarefa' : 'Nova Tarefa'}
+                {editingTask ? 'Editar Tarefa' : 'Nova Tarefa / Ideia'}
               </h3>
               <button
                 onClick={() => setIsTaskModalOpen(false)}
@@ -756,6 +765,7 @@ export function App() {
                     }
                     className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800/60 text-sm focus:outline-none focus:border-blue-500/80 transition text-slate-300 font-semibold cursor-pointer"
                   >
+                    <option value="BACKLOG">Backlog (Ideias)</option>
                     <option value="TODO">A Fazer</option>
                     <option value="IN_PROGRESS">Em Andamento</option>
                     <option value="DONE">Concluído</option>
