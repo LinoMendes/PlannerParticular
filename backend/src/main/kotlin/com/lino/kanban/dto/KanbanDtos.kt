@@ -45,3 +45,8 @@ data class SubtaskRequest(
     @field:Size(max = 150, message = "Máximo de 150 caracteres")
     val title: String
 )
+
+data class ResetHabitsResponse(
+    val resetCount: Int,
+    val message: String
+)

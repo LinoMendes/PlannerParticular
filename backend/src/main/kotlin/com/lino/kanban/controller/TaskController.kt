@@ -1,6 +1,7 @@
 package com.lino.kanban.controller
 
 import com.lino.kanban.dto.MoveTaskRequest
+import com.lino.kanban.dto.ResetHabitsResponse
 import com.lino.kanban.dto.SubtaskRequest
 import com.lino.kanban.dto.TaskRequest
 import com.lino.kanban.model.Subtask
@@ -30,6 +31,10 @@ class TaskController(private val taskService: TaskService) {
     @PatchMapping("/{id}/move")
     fun move(@PathVariable id: Long, @Valid @RequestBody request: MoveTaskRequest): Task =
         taskService.moveStatus(id, request.status)
+
+    @PatchMapping("/reset-habits")
+    fun resetDailyHabits(): ResetHabitsResponse =
+        taskService.resetDailyHabits()
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)

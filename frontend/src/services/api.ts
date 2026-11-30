@@ -81,4 +81,10 @@ export const kanbanApi = {
     fetch(`${API_BASE_URL}/tasks/subtasks/${subtaskId}`, {
       method: 'DELETE',
     }).then((res) => handleResponse<void>(res)),
+
+  resetDailyHabits: () =>
+    fetch(`${API_BASE_URL}/tasks/reset-habits`, {
+      method: 'PATCH',
+    }).then((res) => handleResponse<{ resetCount: number; message: string }>(res)),
+    
 };

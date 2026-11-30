@@ -10,4 +10,5 @@ interface TaskRepository : JpaRepository<Task, Long> {
     fun findByCategoryId(categoryId: Long): List<Task>
     fun findByStatus(status: TaskStatus): List<Task>
     fun existsByCategoryId(categoryId: Long): Boolean
+    fun findByDailyHabitTrueAndStatusNot(status: TaskStatus): List<Task>
 }

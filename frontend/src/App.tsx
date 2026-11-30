@@ -18,12 +18,20 @@ import {
   Settings,
   Calendar,
   Filter,
-  Check
+  Check,
+  RotateCcw,
 } from 'lucide-react';
 import { kanbanApi } from './services/api';
 import type { Category, Task, TaskRequest, TaskStatus } from './types/kanban';
 
-const COLUMNS: { status: TaskStatus; title: string; icon: React.ReactNode; badgeBg: string; textAccent: string; borderColor: string }[] = [
+const COLUMNS: {
+  status: TaskStatus;
+  title: string;
+  icon: React.ReactNode;
+  badgeBg: string;
+  textAccent: string;
+  borderColor: string;
+}[] = [
   {
     status: 'TODO',
     title: 'A Fazer',
@@ -57,6 +65,8 @@ export function App() {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [selectedCategoryFilter, setSelectedCategoryFilter] = useState<number | undefined>(undefined);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [isResettingHabits, setIsResettingHabits] = useState(false);
   const [loading, setLoading] = useState(true);
 
   // Inputs rápidos de nova subtarefa por cartão (taskId -> texto)
@@ -101,6 +111,22 @@ export function App() {
   useEffect(() => {
     loadData();
   }, [selectedCategoryFilter]);
+
+  // --- Reset Diário de Hábitos ---
+  const handleResetHabits = async () => {
+    try {
+      setIsResettingHabits(true);
+      setErrorMessage(null);
+      setSuccessMessage(null);
+      const result = await kanbanApi.resetDailyHabits();
+      setSuccessMessage(result.message);
+      await loadData();
+    } catch (err) {
+      setErrorMessage(err instanceof Error ? err.message : 'Erro ao reiniciar hábitos diários.');
+    } finally {
+      setIsResettingHabits(false);
+    }
+  };
 
   // --- Handlers de Categoria ---
   const handleCreateCategory = async (e: React.FormEvent) => {
@@ -206,7 +232,7 @@ export function App() {
     }
   };
 
-const handleToggleSubtask = async (taskId: number, subtaskId: number) => {
+  const handleToggleSubtask = async (taskId: number, subtaskId: number) => {
     // Atualização otimista (marca o bullet e promove para DONE se estava em IN_PROGRESS e concluiu todas)
     setTasks((prev) =>
       prev.map((t) => {
@@ -341,6 +367,15 @@ const handleToggleSubtask = async (taskId: number, subtaskId: number) => {
 
           <div className="flex items-center gap-2.5">
             <button
+              onClick={handleResetHabits}
+              disabled={isResettingHabits}
+              title="Reiniciar todos os hábitos diários para A Fazer"
+              className="flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-emerald-950/50 hover:bg-emerald-900/50 border border-emerald-500/30 text-emerald-300 text-xs font-medium transition cursor-pointer disabled:opacity-50"
+            >
+              <RotateCcw className={`w-3.5 h-3.5 ${isResettingHabits ? 'animate-spin' : ''}`} />
+              Novo Dia
+            </button>
+            <button
               onClick={() => setIsCategoryModalOpen(true)}
               className="flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 text-xs font-medium transition cursor-pointer"
             >
@@ -365,7 +400,26 @@ const handleToggleSubtask = async (taskId: number, subtaskId: number) => {
                 <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
                 <span>{errorMessage}</span>
               </div>
-              <button onClick={() => setErrorMessage(null)} className="text-red-400 hover:text-red-300 p-0.5 rounded cursor-pointer">
+              <button
+                onClick={() => setErrorMessage(null)}
+                className="text-red-400 hover:text-red-300 p-0.5 rounded cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          )}
+
+          {/* Banner de Sucesso (Reset de Hábitos) */}
+          {successMessage && (
+            <div className="flex items-center justify-between bg-emerald-950/40 border border-emerald-500/30 text-emerald-200 px-4 py-3 rounded-xl text-xs">
+              <div className="flex items-center gap-2.5">
+                <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                <span>{successMessage}</span>
+              </div>
+              <button
+                onClick={() => setSuccessMessage(null)}
+                className="text-emerald-400 hover:text-emerald-300 p-0.5 rounded cursor-pointer"
+              >
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -435,7 +489,9 @@ const handleToggleSubtask = async (taskId: number, subtaskId: number) => {
                         <h3 className="font-semibold text-xs uppercase tracking-widest text-slate-300">
                           {col.title}
                         </h3>
-                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${col.badgeBg}`}>
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${col.badgeBg}`}
+                        >
                           {columnTasks.length}
                         </span>
                       </div>
@@ -514,7 +570,13 @@ const handleToggleSubtask = async (taskId: number, subtaskId: number) => {
                               {subtasks.length > 0 && (
                                 <div className="flex items-center justify-between text-[10px] text-slate-500 font-medium">
                                   <span>Subtarefas</span>
-                                  <span className={completedCount === subtasks.length ? 'text-emerald-400 font-bold' : ''}>
+                                  <span
+                                    className={
+                                      completedCount === subtasks.length
+                                        ? 'text-emerald-400 font-bold'
+                                        : ''
+                                    }
+                                  >
                                     {completedCount}/{subtasks.length}
                                   </span>
                                 </div>
@@ -637,7 +699,9 @@ const handleToggleSubtask = async (taskId: number, subtaskId: number) => {
 
             <form onSubmit={handleSaveTask} className="space-y-4">
               <div>
-                <label className="block text-[10px] uppercase font-bold tracking-widest text-slate-400 mb-1.5">Título *</label>
+                <label className="block text-[10px] uppercase font-bold tracking-widest text-slate-400 mb-1.5">
+                  Título *
+                </label>
                 <input
                   type="text"
                   required
@@ -649,7 +713,9 @@ const handleToggleSubtask = async (taskId: number, subtaskId: number) => {
               </div>
 
               <div>
-                <label className="block text-[10px] uppercase font-bold tracking-widest text-slate-400 mb-1.5">Descrição</label>
+                <label className="block text-[10px] uppercase font-bold tracking-widest text-slate-400 mb-1.5">
+                  Descrição
+                </label>
                 <textarea
                   rows={3}
                   value={taskForm.description ?? ''}
@@ -661,7 +727,9 @@ const handleToggleSubtask = async (taskId: number, subtaskId: number) => {
 
               <div className="grid grid-cols-2 gap-3.5">
                 <div>
-                  <label className="block text-[10px] uppercase font-bold tracking-widest text-slate-400 mb-1.5">Categoria *</label>
+                  <label className="block text-[10px] uppercase font-bold tracking-widest text-slate-400 mb-1.5">
+                    Categoria *
+                  </label>
                   <select
                     value={taskForm.categoryId}
                     onChange={(e) =>
@@ -678,7 +746,9 @@ const handleToggleSubtask = async (taskId: number, subtaskId: number) => {
                 </div>
 
                 <div>
-                  <label className="block text-[10px] uppercase font-bold tracking-widest text-slate-400 mb-1.5">Coluna</label>
+                  <label className="block text-[10px] uppercase font-bold tracking-widest text-slate-400 mb-1.5">
+                    Coluna
+                  </label>
                   <select
                     value={taskForm.status}
                     onChange={(e) =>
@@ -700,7 +770,9 @@ const handleToggleSubtask = async (taskId: number, subtaskId: number) => {
                   onChange={(e) => setTaskForm({ ...taskForm, dailyHabit: e.target.checked })}
                   className="rounded border-slate-800 bg-slate-950 text-blue-600 focus:ring-0 w-4 h-4"
                 />
-                <span className="font-medium text-slate-300">Marcar como hábito diário recorrente</span>
+                <span className="font-medium text-slate-300">
+                  Marcar como hábito diário recorrente
+                </span>
               </label>
 
               <div className="flex justify-end gap-2.5 pt-4 border-t border-slate-800/60">
@@ -753,7 +825,9 @@ const handleToggleSubtask = async (taskId: number, subtaskId: number) => {
               </div>
 
               <div>
-                <label className="block text-[10px] uppercase font-bold tracking-widest text-slate-400 mb-2">Selecione uma Cor</label>
+                <label className="block text-[10px] uppercase font-bold tracking-widest text-slate-400 mb-2">
+                  Selecione uma Cor
+                </label>
                 <div className="flex items-center gap-3">
                   {PRESET_COLORS.map((color) => (
                     <button
@@ -761,7 +835,9 @@ const handleToggleSubtask = async (taskId: number, subtaskId: number) => {
                       type="button"
                       onClick={() => setNewCategoryColor(color)}
                       className={`w-7 h-7 rounded-full cursor-pointer transition ${
-                        newCategoryColor === color ? 'ring-2 ring-white scale-110 shadow-lg' : 'opacity-60 hover:opacity-100'
+                        newCategoryColor === color
+                          ? 'ring-2 ring-white scale-110 shadow-lg'
+                          : 'opacity-60 hover:opacity-100'
                       }`}
                       style={{ backgroundColor: color }}
                     />
@@ -778,7 +854,9 @@ const handleToggleSubtask = async (taskId: number, subtaskId: number) => {
             </form>
 
             <div className="border-t border-slate-800/60 pt-4 space-y-2.5">
-              <p className="text-[10px] uppercase font-bold tracking-widest text-slate-400">Categorias Cadastradas</p>
+              <p className="text-[10px] uppercase font-bold tracking-widest text-slate-400">
+                Categorias Cadastradas
+              </p>
               <div className="max-h-48 overflow-y-auto space-y-1.5 pr-1">
                 {categories.map((cat) => (
                   <div

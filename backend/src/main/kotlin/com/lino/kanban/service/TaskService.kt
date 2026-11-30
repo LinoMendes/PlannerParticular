@@ -12,6 +12,8 @@ import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.web.server.ResponseStatusException
 import java.time.LocalDateTime
+import com.lino.kanban.dto.ResetHabitsResponse
+import org.springframework.transaction.annotation.Transactional
 
 @Service
 class TaskService(
@@ -117,5 +119,30 @@ class TaskService(
         } else {
             null
         }
+    }
+
+    @Transactional
+    fun resetDailyHabits(): ResetHabitsResponse {
+        val habitsToReset = taskRepository.findByDailyHabitTrueAndStatusNot(TaskStatus.TODO)
+
+        habitsToReset.forEach { task ->
+            updateStatusTimestamp(task, TaskStatus.TODO)
+            task.subtasks.forEach { subtask ->
+                subtask.completed = false
+            }
+        }
+
+        if (habitsToReset.isNotEmpty()) {
+            taskRepository.saveAll(habitsToReset)
+        }
+
+        val count = habitsToReset.size
+        val message = when (count) {
+            0 -> "Nenhum hábito diário em andamento ou concluído para reiniciar."
+            1 -> "1 hábito diário foi reiniciado para A Fazer."
+            else -> "$count hábitos diários foram reiniciados para A Fazer."
+        }
+
+        return ResetHabitsResponse(resetCount = count, message = message)
     }
 }
