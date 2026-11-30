@@ -44,7 +44,7 @@ class TaskController(private val taskService: TaskService) {
     ): Subtask = taskService.addSubtask(taskId, request)
 
     @PatchMapping("/subtasks/{subtaskId}/toggle")
-    fun toggleSubtask(@PathVariable subtaskId: Long): Subtask =
+    fun toggleSubtask(@PathVariable subtaskId: Long): Task =
         taskService.toggleSubtask(subtaskId)
 
     @DeleteMapping("/subtasks/{subtaskId}")

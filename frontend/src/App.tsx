@@ -206,23 +206,30 @@ export function App() {
     }
   };
 
-  const handleToggleSubtask = async (taskId: number, subtaskId: number) => {
-    // Atualização otimista
+const handleToggleSubtask = async (taskId: number, subtaskId: number) => {
+    // Atualização otimista (marca o bullet e promove para DONE se estava em IN_PROGRESS e concluiu todas)
     setTasks((prev) =>
-      prev.map((t) =>
-        t.id === taskId
-          ? {
-              ...t,
-              subtasks: t.subtasks.map((s) =>
-                s.id === subtaskId ? { ...s, completed: !s.completed } : s
-              ),
-            }
-          : t
-      )
+      prev.map((t) => {
+        if (t.id !== taskId) return t;
+
+        const updatedSubtasks = t.subtasks.map((s) =>
+          s.id === subtaskId ? { ...s, completed: !s.completed } : s
+        );
+        const allCompleted =
+          updatedSubtasks.length > 0 && updatedSubtasks.every((s) => s.completed);
+        const shouldAutoComplete = t.status === 'IN_PROGRESS' && allCompleted;
+
+        return {
+          ...t,
+          subtasks: updatedSubtasks,
+          status: shouldAutoComplete ? 'DONE' : t.status,
+        };
+      })
     );
 
     try {
-      await kanbanApi.toggleSubtask(subtaskId);
+      const updatedTask = await kanbanApi.toggleSubtask(subtaskId);
+      setTasks((prev) => prev.map((t) => (t.id === taskId ? updatedTask : t)));
     } catch (err) {
       setErrorMessage(err instanceof Error ? err.message : 'Erro ao atualizar subtarefa.');
       await loadData();

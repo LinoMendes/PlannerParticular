@@ -72,10 +72,10 @@ export const kanbanApi = {
       body: JSON.stringify({ title }),
     }).then((res) => handleResponse<Subtask>(res)),
 
-  toggleSubtask: (subtaskId: number) =>
+ toggleSubtask: (subtaskId: number) =>
     fetch(`${API_BASE_URL}/tasks/subtasks/${subtaskId}/toggle`, {
       method: 'PATCH',
-    }).then((res) => handleResponse<Subtask>(res)),
+    }).then((res) => handleResponse<Task>(res)),
 
   deleteSubtask: (subtaskId: number) =>
     fetch(`${API_BASE_URL}/tasks/subtasks/${subtaskId}`, {

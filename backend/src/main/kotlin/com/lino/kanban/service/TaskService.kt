@@ -85,12 +85,22 @@ class TaskService(
         return subtaskRepository.save(subtask)
     }
 
-    fun toggleSubtask(subtaskId: Long): Subtask {
+    fun toggleSubtask(subtaskId: Long): Task {
         val subtask = subtaskRepository.findById(subtaskId)
             .orElseThrow { ResponseStatusException(HttpStatus.NOT_FOUND, "Subtarefa não encontrada.") }
 
         subtask.completed = !subtask.completed
-        return subtaskRepository.save(subtask)
+        subtaskRepository.save(subtask)
+
+        val task = subtask.task
+        val allCompleted = task.subtasks.isNotEmpty() && task.subtasks.all { it.completed }
+
+        if (task.status == TaskStatus.IN_PROGRESS && allCompleted) {
+            updateStatusTimestamp(task, TaskStatus.DONE)
+            return taskRepository.save(task)
+        }
+
+        return task
     }
 
     fun deleteSubtask(subtaskId: Long) {
