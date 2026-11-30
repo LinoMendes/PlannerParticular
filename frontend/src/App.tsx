@@ -17,7 +17,8 @@ import {
   Activity,
   Settings,
   Calendar,
-  Filter
+  Filter,
+  Check
 } from 'lucide-react';
 import { kanbanApi } from './services/api';
 import type { Category, Task, TaskRequest, TaskStatus } from './types/kanban';
@@ -58,6 +59,9 @@ export function App() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
+  // Inputs rápidos de nova subtarefa por cartão (taskId -> texto)
+  const [newSubtaskTitles, setNewSubtaskTitles] = useState<Record<number, string>>({});
+
   // Estado do Drag and Drop
   const [draggedTaskId, setDraggedTaskId] = useState<number | null>(null);
 
@@ -75,7 +79,7 @@ export function App() {
   // Estado do Modal de Nova Categoria
   const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false);
   const [newCategoryName, setNewCategoryName] = useState('');
-  const [newCategoryColor, setNewCategoryColor] = useState(PRESET_COLORS[1]); // Padrão azul
+  const [newCategoryColor, setNewCategoryColor] = useState(PRESET_COLORS[1]);
 
   const loadData = async () => {
     try {
@@ -182,6 +186,65 @@ export function App() {
     }
   };
 
+  // --- Handlers de Subtarefas ---
+  const handleAddSubtask = async (e: React.FormEvent, taskId: number) => {
+    e.preventDefault();
+    const title = (newSubtaskTitles[taskId] || '').trim();
+    if (!title) return;
+
+    try {
+      setErrorMessage(null);
+      const created = await kanbanApi.addSubtask(taskId, title);
+      setTasks((prev) =>
+        prev.map((t) =>
+          t.id === taskId ? { ...t, subtasks: [...(t.subtasks || []), created] } : t
+        )
+      );
+      setNewSubtaskTitles((prev) => ({ ...prev, [taskId]: '' }));
+    } catch (err) {
+      setErrorMessage(err instanceof Error ? err.message : 'Erro ao adicionar subtarefa.');
+    }
+  };
+
+  const handleToggleSubtask = async (taskId: number, subtaskId: number) => {
+    // Atualização otimista
+    setTasks((prev) =>
+      prev.map((t) =>
+        t.id === taskId
+          ? {
+              ...t,
+              subtasks: t.subtasks.map((s) =>
+                s.id === subtaskId ? { ...s, completed: !s.completed } : s
+              ),
+            }
+          : t
+      )
+    );
+
+    try {
+      await kanbanApi.toggleSubtask(subtaskId);
+    } catch (err) {
+      setErrorMessage(err instanceof Error ? err.message : 'Erro ao atualizar subtarefa.');
+      await loadData();
+    }
+  };
+
+  const handleDeleteSubtask = async (taskId: number, subtaskId: number) => {
+    try {
+      setErrorMessage(null);
+      await kanbanApi.deleteSubtask(subtaskId);
+      setTasks((prev) =>
+        prev.map((t) =>
+          t.id === taskId
+            ? { ...t, subtasks: t.subtasks.filter((s) => s.id !== subtaskId) }
+            : t
+        )
+      );
+    } catch (err) {
+      setErrorMessage(err instanceof Error ? err.message : 'Erro ao remover subtarefa.');
+    }
+  };
+
   // --- Drag and Drop ---
   const handleDropOnColumn = async (targetStatus: TaskStatus) => {
     if (draggedTaskId === null) return;
@@ -190,7 +253,6 @@ export function App() {
 
     if (!task || task.status === targetStatus) return;
 
-    // Atualização otimista na UI
     setTasks((prev) =>
       prev.map((t) => (t.id === task.id ? { ...t, status: targetStatus } : t))
     );
@@ -206,7 +268,6 @@ export function App() {
 
   return (
     <div className="flex min-h-screen bg-slate-950 text-slate-100 font-sans selection:bg-blue-600/30">
-      
       {/* Sidebar - Menu Lateral Carbon */}
       <aside className="hidden md:flex flex-col w-64 bg-slate-900 border-r border-slate-800/80 p-5 shrink-0 justify-between">
         <div className="space-y-6">
@@ -259,7 +320,6 @@ export function App() {
 
       {/* Main Workspace */}
       <main className="flex-1 flex flex-col min-w-0 bg-slate-950">
-        
         {/* Top App Bar */}
         <header className="border-b border-slate-900 bg-slate-900/40 backdrop-blur-md px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 sticky top-0 z-30">
           <div className="space-y-1">
@@ -268,7 +328,7 @@ export function App() {
             </h2>
             <div className="flex items-center gap-1.5 text-xs text-slate-400">
               <Calendar className="w-3.5 h-3.5 text-blue-400" />
-              <span>Sábado, 28 de Novembro de 2026</span>
+              <span>Segunda-feira, 30 de Novembro de 2026</span>
             </div>
           </div>
 
@@ -291,10 +351,9 @@ export function App() {
         </header>
 
         <div className="flex-1 p-6 space-y-5 overflow-y-auto max-w-7xl w-full mx-auto">
-          
           {/* Alerta de Erros */}
           {errorMessage && (
-            <div className="flex items-center justify-between bg-red-950/40 border border-red-500/30 text-red-200 px-4 py-3 rounded-xl text-xs animate-in fade-in zoom-in-95 duration-200">
+            <div className="flex items-center justify-between bg-red-950/40 border border-red-500/30 text-red-200 px-4 py-3 rounded-xl text-xs">
               <div className="flex items-center gap-2.5">
                 <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
                 <span>{errorMessage}</span>
@@ -384,77 +443,160 @@ export function App() {
 
                     {/* Task Stack */}
                     <div className="space-y-3 flex-1">
-                      {columnTasks.map((task) => (
-                        <article
-                          key={task.id}
-                          draggable
-                          onDragStart={() => setDraggedTaskId(task.id)}
-                          className="group bg-slate-900 border border-slate-800/60 hover:border-slate-700/60 hover:shadow-lg rounded-xl p-4 shadow-sm transition-all cursor-grab active:cursor-grabbing hover:bg-slate-900/90 relative"
-                        >
-                          <div className="flex items-center justify-between gap-2 mb-2.5">
-                            {/* Categoria Badge Neon */}
-                            <span
-                              className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider"
-                              style={{
-                                backgroundColor: `${task.category.color}14`,
-                                color: task.category.color,
-                                border: `1px solid ${task.category.color}25`
-                              }}
-                            >
-                              {task.category.name}
-                            </span>
+                      {columnTasks.map((task) => {
+                        const subtasks = task.subtasks || [];
+                        const completedCount = subtasks.filter((s) => s.completed).length;
 
-                            {/* Card Ações */}
-                            <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition duration-150">
-                              <button
-                                onClick={() => openEditTaskModal(task)}
-                                className="p-1 text-slate-400 hover:text-blue-400 rounded cursor-pointer"
-                                title="Editar tarefa"
+                        return (
+                          <article
+                            key={task.id}
+                            draggable
+                            onDragStart={() => setDraggedTaskId(task.id)}
+                            className="group bg-slate-900 border border-slate-800/60 hover:border-slate-700/60 hover:shadow-lg rounded-xl p-4 shadow-sm transition-all cursor-grab active:cursor-grabbing hover:bg-slate-900/90 relative"
+                          >
+                            <div className="flex items-center justify-between gap-2 mb-2.5">
+                              {/* Categoria Badge Neon */}
+                              <span
+                                className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider"
+                                style={{
+                                  backgroundColor: `${task.category.color}14`,
+                                  color: task.category.color,
+                                  border: `1px solid ${task.category.color}25`,
+                                }}
                               >
-                                <Edit3 className="w-3.5 h-3.5" />
-                              </button>
-                              <button
-                                onClick={() => handleDeleteTask(task.id)}
-                                className="p-1 text-slate-400 hover:text-red-400 rounded cursor-pointer"
-                                title="Excluir tarefa"
-                              >
-                                <Trash2 className="w-3.5 h-3.5" />
-                              </button>
-                            </div>
-                          </div>
+                                {task.category.name}
+                              </span>
 
-                          <div className="flex gap-2">
-                            <div className="text-slate-600 mt-0.5 shrink-0 select-none">
-                              <GripVertical className="w-3.5 h-3.5 text-slate-500/40 group-hover:text-slate-400/60 transition" />
-                            </div>
-                            <div className="space-y-1 w-full">
-                              <h4 className="font-semibold text-slate-100 text-sm leading-snug tracking-tight">
-                                {task.title}
-                              </h4>
-                              {task.description && (
-                                <p className="text-xs text-slate-400 font-normal leading-relaxed line-clamp-2">
-                                  {task.description}
-                                </p>
-                              )}
-                            </div>
-                          </div>
-
-                          {/* Habit / Audit Meta */}
-                          {task.dailyHabit && (
-                            <div className="mt-3.5 pt-2.5 border-t border-slate-800/40 flex items-center justify-between text-[10px] text-indigo-400 font-semibold tracking-wide uppercase">
-                              <div className="flex items-center gap-1.5">
-                                <Repeat className="w-3 h-3 text-indigo-400/80" />
-                                <span>Hábito Diário</span>
+                              {/* Card Ações */}
+                              <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition duration-150">
+                                <button
+                                  onClick={() => openEditTaskModal(task)}
+                                  className="p-1 text-slate-400 hover:text-blue-400 rounded cursor-pointer"
+                                  title="Editar tarefa"
+                                >
+                                  <Edit3 className="w-3.5 h-3.5" />
+                                </button>
+                                <button
+                                  onClick={() => handleDeleteTask(task.id)}
+                                  className="p-1 text-slate-400 hover:text-red-400 rounded cursor-pointer"
+                                  title="Excluir tarefa"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
                               </div>
-                              {task.completedAt && (
-                                <span className="text-[9px] text-emerald-400/70 border border-emerald-500/20 px-1.5 py-0.2 rounded bg-emerald-950/20">
-                                  Feito hoje
-                                </span>
-                              )}
                             </div>
-                          )}
-                        </article>
-                      ))}
+
+                            <div className="flex gap-2">
+                              <div className="text-slate-600 mt-0.5 shrink-0 select-none">
+                                <GripVertical className="w-3.5 h-3.5 text-slate-500/40 group-hover:text-slate-400/60 transition" />
+                              </div>
+                              <div className="space-y-1 w-full">
+                                <h4 className="font-semibold text-slate-100 text-sm leading-snug tracking-tight">
+                                  {task.title}
+                                </h4>
+                                {task.description && (
+                                  <p className="text-xs text-slate-400 font-normal leading-relaxed line-clamp-2">
+                                    {task.description}
+                                  </p>
+                                )}
+                              </div>
+                            </div>
+
+                            {/* Checklist de Subtarefas com Bullet Points */}
+                            <div className="mt-3.5 pt-2.5 border-t border-slate-800/50 space-y-2">
+                              {subtasks.length > 0 && (
+                                <div className="flex items-center justify-between text-[10px] text-slate-500 font-medium">
+                                  <span>Subtarefas</span>
+                                  <span className={completedCount === subtasks.length ? 'text-emerald-400 font-bold' : ''}>
+                                    {completedCount}/{subtasks.length}
+                                  </span>
+                                </div>
+                              )}
+
+                              {subtasks.length > 0 && (
+                                <ul className="space-y-1.5">
+                                  {subtasks.map((sub) => (
+                                    <li
+                                      key={sub.id}
+                                      className="group/sub flex items-center justify-between gap-2 text-xs"
+                                    >
+                                      <button
+                                        type="button"
+                                        onClick={() => handleToggleSubtask(task.id, sub.id)}
+                                        className="flex items-center gap-2 text-left flex-1 min-w-0 cursor-pointer"
+                                      >
+                                        {/* Bullet Point Clicável */}
+                                        <span
+                                          className={`w-3.5 h-3.5 rounded-full flex items-center justify-center shrink-0 border transition ${
+                                            sub.completed
+                                              ? 'bg-emerald-500 border-emerald-500 text-slate-950'
+                                              : 'border-slate-600 hover:border-blue-400 bg-slate-950'
+                                          }`}
+                                        >
+                                          {sub.completed && <Check className="w-2.5 h-2.5 stroke-[3]" />}
+                                        </span>
+                                        <span
+                                          className={`truncate transition ${
+                                            sub.completed
+                                              ? 'line-through text-slate-500'
+                                              : 'text-slate-300 hover:text-white'
+                                          }`}
+                                        >
+                                          {sub.title}
+                                        </span>
+                                      </button>
+
+                                      <button
+                                        type="button"
+                                        onClick={() => handleDeleteSubtask(task.id, sub.id)}
+                                        className="opacity-0 group-hover/sub:opacity-100 text-slate-600 hover:text-red-400 p-0.5 cursor-pointer transition"
+                                        title="Remover subtarefa"
+                                      >
+                                        <X className="w-3 h-3" />
+                                      </button>
+                                    </li>
+                                  ))}
+                                </ul>
+                              )}
+
+                              {/* Input rápido para nova subtarefa */}
+                              <form
+                                onSubmit={(e) => handleAddSubtask(e, task.id)}
+                                className="flex items-center gap-1.5 pt-0.5"
+                              >
+                                <span className="w-1.5 h-1.5 rounded-full bg-slate-700 shrink-0 ml-1" />
+                                <input
+                                  type="text"
+                                  value={newSubtaskTitles[task.id] || ''}
+                                  onChange={(e) =>
+                                    setNewSubtaskTitles((prev) => ({
+                                      ...prev,
+                                      [task.id]: e.target.value,
+                                    }))
+                                  }
+                                  placeholder="Adicionar subtarefa..."
+                                  className="w-full bg-transparent text-[11px] text-slate-300 placeholder:text-slate-600 focus:outline-none py-0.5"
+                                />
+                              </form>
+                            </div>
+
+                            {/* Habit / Audit Meta */}
+                            {task.dailyHabit && (
+                              <div className="mt-3 pt-2.5 border-t border-slate-800/40 flex items-center justify-between text-[10px] text-indigo-400 font-semibold tracking-wide uppercase">
+                                <div className="flex items-center gap-1.5">
+                                  <Repeat className="w-3 h-3 text-indigo-400/80" />
+                                  <span>Hábito Diário</span>
+                                </div>
+                                {task.completedAt && (
+                                  <span className="text-[9px] text-emerald-400/70 border border-emerald-500/20 px-1.5 py-0.2 rounded bg-emerald-950/20">
+                                    Feito hoje
+                                  </span>
+                                )}
+                              </div>
+                            )}
+                          </article>
+                        );
+                      })}
 
                       {columnTasks.length === 0 && (
                         <div className="h-32 border-2 border-dashed border-slate-800/20 rounded-xl flex items-center justify-center text-[11px] text-slate-600 font-medium">
@@ -472,7 +614,7 @@ export function App() {
 
       {/* Modal: Criar / Editar Tarefa */}
       {isTaskModalOpen && (
-        <div className="fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 z-50 animate-in fade-in duration-200">
+        <div className="fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 z-50">
           <div className="bg-slate-900 border border-slate-800/60 rounded-xl w-full max-w-md p-6 space-y-4 shadow-2xl">
             <div className="flex items-center justify-between pb-1">
               <h3 className="text-base font-bold text-white flex items-center gap-2">
@@ -576,7 +718,7 @@ export function App() {
 
       {/* Modal: Gerenciar Categorias */}
       {isCategoryModalOpen && (
-        <div className="fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 z-50 animate-in fade-in duration-200">
+        <div className="fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 z-50">
           <div className="bg-slate-900 border border-slate-800/60 rounded-xl w-full max-w-md p-6 space-y-4.5 shadow-2xl">
             <div className="flex items-center justify-between pb-1">
               <h3 className="text-base font-bold text-white">Gerenciar Categorias</h3>

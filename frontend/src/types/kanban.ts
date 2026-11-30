@@ -6,6 +6,12 @@ export interface Category {
   color: string;
 }
 
+export interface Subtask {
+  id: number;
+  title: string;
+  completed: boolean;
+}
+
 export interface Task {
   id: number;
   title: string;
@@ -15,6 +21,7 @@ export interface Task {
   dailyHabit: boolean;
   createdAt: string;
   completedAt?: string | null;
+  subtasks: Subtask[];
 }
 
 export interface TaskRequest {

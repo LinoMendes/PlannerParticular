@@ -1,4 +1,4 @@
-import type { Category, CategoryRequest, Task, TaskRequest, TaskStatus } from '../types/kanban';
+import type { Category, CategoryRequest, Subtask, Task, TaskRequest, TaskStatus } from '../types/kanban';
 
 const API_BASE_URL = 'http://localhost:8080/api';
 
@@ -61,6 +61,24 @@ export const kanbanApi = {
 
   deleteTask: (id: number) =>
     fetch(`${API_BASE_URL}/tasks/${id}`, {
+      method: 'DELETE',
+    }).then((res) => handleResponse<void>(res)),
+
+  // Subtarefas
+  addSubtask: (taskId: number, title: string) =>
+    fetch(`${API_BASE_URL}/tasks/${taskId}/subtasks`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title }),
+    }).then((res) => handleResponse<Subtask>(res)),
+
+  toggleSubtask: (subtaskId: number) =>
+    fetch(`${API_BASE_URL}/tasks/subtasks/${subtaskId}/toggle`, {
+      method: 'PATCH',
+    }).then((res) => handleResponse<Subtask>(res)),
+
+  deleteSubtask: (subtaskId: number) =>
+    fetch(`${API_BASE_URL}/tasks/subtasks/${subtaskId}`, {
       method: 'DELETE',
     }).then((res) => handleResponse<void>(res)),
 };

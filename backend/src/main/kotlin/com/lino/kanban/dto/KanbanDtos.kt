@@ -39,3 +39,9 @@ data class ErrorResponse(
     val message: String,
     val errors: Map<String, String>? = null
 )
+
+data class SubtaskRequest(
+    @field:NotBlank(message = "O título da subtarefa é obrigatório")
+    @field:Size(max = 150, message = "Máximo de 150 caracteres")
+    val title: String
+)

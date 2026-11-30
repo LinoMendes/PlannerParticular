@@ -1,9 +1,12 @@
 package com.lino.kanban.service
 
+import com.lino.kanban.dto.SubtaskRequest
 import com.lino.kanban.dto.TaskRequest
+import com.lino.kanban.model.Subtask
 import com.lino.kanban.model.Task
 import com.lino.kanban.model.TaskStatus
 import com.lino.kanban.repository.CategoryRepository
+import com.lino.kanban.repository.SubtaskRepository
 import com.lino.kanban.repository.TaskRepository
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
@@ -13,7 +16,8 @@ import java.time.LocalDateTime
 @Service
 class TaskService(
     private val taskRepository: TaskRepository,
-    private val categoryRepository: CategoryRepository
+    private val categoryRepository: CategoryRepository,
+    private val subtaskRepository: SubtaskRepository
 ) {
     fun findAll(categoryId: Long?): List<Task> {
         return if (categoryId != null) {
@@ -67,6 +71,33 @@ class TaskService(
             throw ResponseStatusException(HttpStatus.NOT_FOUND, "Tarefa não encontrada.")
         }
         taskRepository.deleteById(id)
+    }
+
+    // --- Métodos de Subtarefas ---
+    fun addSubtask(taskId: Long, request: SubtaskRequest): Subtask {
+        val task = taskRepository.findById(taskId)
+            .orElseThrow { ResponseStatusException(HttpStatus.NOT_FOUND, "Tarefa não encontrada.") }
+
+        val subtask = Subtask(
+            title = request.title.trim(),
+            task = task
+        )
+        return subtaskRepository.save(subtask)
+    }
+
+    fun toggleSubtask(subtaskId: Long): Subtask {
+        val subtask = subtaskRepository.findById(subtaskId)
+            .orElseThrow { ResponseStatusException(HttpStatus.NOT_FOUND, "Subtarefa não encontrada.") }
+
+        subtask.completed = !subtask.completed
+        return subtaskRepository.save(subtask)
+    }
+
+    fun deleteSubtask(subtaskId: Long) {
+        if (!subtaskRepository.existsById(subtaskId)) {
+            throw ResponseStatusException(HttpStatus.NOT_FOUND, "Subtarefa não encontrada.")
+        }
+        subtaskRepository.deleteById(subtaskId)
     }
 
     private fun updateStatusTimestamp(task: Task, newStatus: TaskStatus) {

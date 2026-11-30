@@ -31,5 +31,14 @@ data class Task(
     val createdAt: LocalDateTime = LocalDateTime.now(),
 
     @Column(name = "completed_at")
-    var completedAt: LocalDateTime? = null
+    var completedAt: LocalDateTime? = null,
+
+    @OneToMany(
+        mappedBy = "task",
+        cascade = [CascadeType.ALL],
+        orphanRemoval = true,
+        fetch = FetchType.EAGER
+    )
+    @OrderBy("id ASC")
+    val subtasks: MutableList<Subtask> = mutableListOf()
 )
