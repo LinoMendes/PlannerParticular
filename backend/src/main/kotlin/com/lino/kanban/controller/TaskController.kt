@@ -4,12 +4,14 @@ import com.lino.kanban.dto.MoveTaskRequest
 import com.lino.kanban.dto.ResetHabitsResponse
 import com.lino.kanban.dto.SubtaskRequest
 import com.lino.kanban.dto.TaskRequest
+import com.lino.kanban.dto.MetricsResponse
 import com.lino.kanban.model.Subtask
 import com.lino.kanban.model.Task
 import com.lino.kanban.service.TaskService
 import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.*
+
 
 @RestController
 @RequestMapping("/api/tasks")
@@ -56,4 +58,8 @@ class TaskController(private val taskService: TaskService) {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     fun deleteSubtask(@PathVariable subtaskId: Long) =
         taskService.deleteSubtask(subtaskId)
+
+    @GetMapping("/metrics")
+    fun getMetrics(): MetricsResponse =
+        taskService.getMetrics()
 }

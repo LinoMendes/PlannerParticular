@@ -50,3 +50,31 @@ data class ResetHabitsResponse(
     val resetCount: Int,
     val message: String
 )
+
+data class CategoryMetricDto(
+    val categoryId: Long,
+    val categoryName: String,
+    val color: String,
+    val totalTasks: Int,
+    val completedTasks: Int,
+    val completionRate: Int
+)
+
+data class HabitStreakDto(
+    val taskId: Long,
+    val title: String,
+    val categoryName: String,
+    val categoryColor: String,
+    val currentStreak: Int,
+    val completedToday: Boolean
+)
+
+data class MetricsResponse(
+    val globalCurrentStreak: Int,
+    val globalBestStreak: Int,
+    val totalHabitsCompletedLast7Days: Long,
+    val todayCompletedCount: Int,
+    val todayTotalHabits: Int,
+    val categoryMetrics: List<CategoryMetricDto>,
+    val habitStreaks: List<HabitStreakDto>
+)

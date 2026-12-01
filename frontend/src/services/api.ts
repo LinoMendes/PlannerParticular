@@ -1,4 +1,4 @@
-import type { Category, CategoryRequest, Subtask, Task, TaskRequest, TaskStatus } from '../types/kanban';
+import type { Category, CategoryRequest, MetricsResponse, Subtask, Task, TaskRequest, TaskStatus } from '../types/kanban';
 
 const API_BASE_URL = 'http://localhost:8080/api';
 
@@ -86,5 +86,8 @@ export const kanbanApi = {
     fetch(`${API_BASE_URL}/tasks/reset-habits`, {
       method: 'PATCH',
     }).then((res) => handleResponse<{ resetCount: number; message: string }>(res)),
+  
+  getMetrics: () =>
+    fetch(`${API_BASE_URL}/tasks/metrics`).then((res) => handleResponse<MetricsResponse>(res)),
     
 };
